@@ -1,0 +1,60 @@
+<h2 mat-dialog-title>{{ isEditMode ? 'Edit Pilot' : 'New Pilot' }}</h2>
+
+<form #pilotForm="ngForm" (ngSubmit)="onSubmit()">
+  <mat-dialog-content>
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>First Name</mat-label>
+        <input matInput type="text" required
+               id="firstName" name="firstName" [(ngModel)]="pilot.firstName" #firstName="ngModel">
+        @if (firstName.invalid && firstName.touched) {
+          <mat-error>First name is required</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Last Name</mat-label>
+        <input matInput type="text" required
+               id="lastName" name="lastName" [(ngModel)]="pilot.lastName" #lastName="ngModel">
+        @if (lastName.invalid && lastName.touched) {
+          <mat-error>Last name is required</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Birth Day</mat-label>
+        <input matInput required placeholder="dd/mm/yyyy" [matDatepicker]="birthDayPicker"
+               id="birthDay" name="birthDay" [(ngModel)]="birthDate" #birthDay="ngModel">
+        <mat-datepicker-toggle matIconSuffix [for]="birthDayPicker">
+          <mat-icon matDatepickerToggleIcon>cake</mat-icon>
+        </mat-datepicker-toggle>
+        <mat-datepicker #birthDayPicker startView="multi-year"></mat-datepicker>
+        @if (birthDay.hasError('matDatepickerParse')) {
+          <mat-error>Invalid date (dd/mm/yyyy)</mat-error>
+        } @else if (birthDay.invalid && birthDay.touched) {
+          <mat-error>Birth day is required</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>License Number</mat-label>
+        <input matInput type="text" required
+               id="licenseNumber" name="licenseNumber" [(ngModel)]="pilot.licenseNumber" #licenseNumber="ngModel">
+        <mat-icon matSuffix>badge</mat-icon>
+        @if (licenseNumber.invalid && licenseNumber.touched) {
+          <mat-error>License number is required</mat-error>
+        }
+      </mat-form-field>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit" [disabled]="pilotForm.invalid || saving">
+      <mat-icon>{{ isEditMode ? 'save' : 'person_add' }}</mat-icon>
+      {{ isEditMode ? 'Save' : 'Create' }}
+    </button>
+  </mat-dialog-actions>
+</form>

@@ -1,12 +1,66 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, inject, NgModule, OnInit } from '@angular/core';
+import { MatSlideToggle } from '@angular/material/slide-toggle';
+import { MatDialog } from '@angular/material/dialog';
+import { ReactiveFormsModule, FormControl, Validators, FormsModule } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { PilotService } from './services/pilot.service';
+import { Pilot } from './models/Pilot';
+import { PilotComponent, PilotDialogData } from './components/pilot/pilot.component';
+import { MatButtonModule } from '@angular/material/button';
+
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [ ReactiveFormsModule, MatFormFieldModule, MatSelectModule, MatButtonModule],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrls: ['./app.css']
 })
-export class App {
-  protected readonly title = signal('flight-log-app');
+export class App implements OnInit {
+  private readonly pilotService = inject(PilotService);
+  protected readonly myTitle = 'Flight log';
+  protected readonly pilotControl = new FormControl<Pilot | null>(null, Validators.required);
+  protected pilots: Pilot[] = [];
+  private readonly dialog = inject(MatDialog);
+  
+  //*************************************************** */
+  public ngOnInit(): void {
+    this.pilotService.getPilots().subscribe({
+      next: (pilots) => {
+        this.pilots = pilots;
+
+        // Optionnel: pré-sélectionner le 1er pilote
+        if (pilots.length > 0) {
+          this.pilotControl.setValue(pilots[0]);
+        }
+      },
+      error: (error: unknown) => {
+        console.error('Failed to load pilots from API.', error);
+      }
+    });
+  }
+
+  //*************************************************** */
+  protected openPilotDialog(pilot: Pilot | null): void {
+    const dialogRef = this.dialog.open<PilotComponent, PilotDialogData, Pilot>(PilotComponent, {
+      width: '500px',
+      data: { pilot }
+    });
+
+    dialogRef.afterClosed().subscribe((savedPilot) => {
+      if (!savedPilot) {
+        return; // Cancelled
+      }
+
+      const index = this.pilots.findIndex((p) => p.id === savedPilot.id);
+      this.pilots = index >= 0
+        ? this.pilots.map((p, i) => (i === index ? savedPilot : p))
+        : [...this.pilots, savedPilot];
+
+      this.pilotControl.setValue(savedPilot);
+    });
+  }
 }
+
+
+export class AppModule {}
