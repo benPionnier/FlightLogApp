@@ -6,7 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { PilotService } from './services/pilot.service';
 import { Pilot } from './models/Pilot';
-import { PilotComponent, PilotDialogData } from './components/pilot/pilot.component';
+import { PilotComponent, PilotDialogData, PilotDialogResult } from './components/pilot/pilot.component';
 import { MatButtonModule } from '@angular/material/button';
 
 
@@ -42,16 +42,23 @@ export class App implements OnInit {
 
   //*************************************************** */
   protected openPilotDialog(pilot: Pilot | null): void {
-    const dialogRef = this.dialog.open<PilotComponent, PilotDialogData, Pilot>(PilotComponent, {
+    const dialogRef = this.dialog.open<PilotComponent, PilotDialogData, PilotDialogResult>(PilotComponent, {
       width: '500px',
       data: { pilot }
     });
 
-    dialogRef.afterClosed().subscribe((savedPilot) => {
-      if (!savedPilot) {
+    dialogRef.afterClosed().subscribe((result) => {
+      if (!result) {
         return; // Cancelled
       }
 
+      if (result.action === 'deleted') {
+        this.pilots = this.pilots.filter((p) => p.id !== result.id);
+        this.pilotControl.setValue(this.pilots[0] ?? null);
+        return;
+      }
+
+      const savedPilot = result.pilot;
       const index = this.pilots.findIndex((p) => p.id === savedPilot.id);
       this.pilots = index >= 0
         ? this.pilots.map((p, i) => (i === index ? savedPilot : p))

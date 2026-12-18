@@ -50,11 +50,28 @@
     </div>
   </mat-dialog-content>
 
-  <mat-dialog-actions align="end">
-    <button mat-button type="button" mat-dialog-close>Cancel</button>
-    <button mat-flat-button type="submit" [disabled]="pilotForm.invalid || saving">
-      <mat-icon>{{ isEditMode ? 'save' : 'person_add' }}</mat-icon>
-      {{ isEditMode ? 'Save' : 'Create' }}
-    </button>
+  <mat-dialog-actions>
+    @if (confirmingDelete) {
+      <span class="delete-question">Delete {{ pilot.getFullName() }}?</span>
+      <span class="spacer"></span>
+      <button mat-button type="button" [disabled]="saving" (click)="confirmingDelete = false">No</button>
+      <button mat-flat-button type="button" class="delete-button" [disabled]="saving" (click)="onDelete()">
+        <mat-icon>delete</mat-icon>
+        Delete
+      </button>
+    } @else {
+      @if (isEditMode) {
+        <button mat-button type="button" class="delete-button-text" [disabled]="saving" (click)="confirmingDelete = true">
+          <mat-icon>delete</mat-icon>
+          Delete
+        </button>
+      }
+      <span class="spacer"></span>
+      <button mat-button type="button" mat-dialog-close>Cancel</button>
+      <button mat-flat-button type="submit" [disabled]="pilotForm.invalid || saving">
+        <mat-icon>{{ isEditMode ? 'save' : 'person_add' }}</mat-icon>
+        {{ isEditMode ? 'Save' : 'Create' }}
+      </button>
+    }
   </mat-dialog-actions>
 </form>

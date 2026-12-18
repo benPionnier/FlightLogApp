@@ -45,5 +45,9 @@ export class PilotService {
 			map((updatedPilot) => Pilot.fromJson(updatedPilot ?? pilot))
 		);
 	}
+
+	public deletePilot(id: string): Observable<void> {
+		return this.http.delete<void>(`${this.pilotsUrl}/${id}`);
+	}
 		
 }

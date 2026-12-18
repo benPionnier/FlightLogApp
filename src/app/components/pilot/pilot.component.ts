@@ -13,6 +13,11 @@ export interface PilotDialogData {
   pilot: Pilot | null;
 }
 
+/** What the dialog closes with: the saved pilot, or the id of the deleted one. */
+export type PilotDialogResult =
+  | { action: 'saved'; pilot: Pilot }
+  | { action: 'deleted'; id: string };
+
 @Component({
   selector: 'app-pilot',
   templateUrl: './pilot.component.html',
@@ -26,9 +31,10 @@ export class PilotComponent {
   protected readonly pilot: Pilot;
   protected readonly isEditMode: boolean;
   protected saving = false;
+  protected confirmingDelete = false;
 
   constructor(
-    private readonly dialogRef: MatDialogRef<PilotComponent, Pilot>,
+    private readonly dialogRef: MatDialogRef<PilotComponent, PilotDialogResult>,
     @Inject(MAT_DIALOG_DATA) data: PilotDialogData | null
   ) {
     this.isEditMode = !!data?.pilot?.id;
@@ -52,10 +58,27 @@ export class PilotComponent {
       : this.pilotService.createPilot(this.pilot);
 
     request$.subscribe({
-      next: (savedPilot) => this.dialogRef.close(savedPilot),
+      next: (savedPilot) => this.dialogRef.close({ action: 'saved', pilot: savedPilot }),
       error: (error: unknown) => {
         console.error('Failed to save pilot.', error);
         this.saving = false;
+      }
+    });
+  }
+
+  protected onDelete(): void {
+    if (this.saving || !this.isEditMode) {
+      return;
+    }
+    this.saving = true;
+    const id = this.pilot.id;
+
+    this.pilotService.deletePilot(id).subscribe({
+      next: () => this.dialogRef.close({ action: 'deleted', id }),
+      error: (error: unknown) => {
+        console.error('Failed to delete pilot.', error);
+        this.saving = false;
+        this.confirmingDelete = false;
       }
     });
   }

@@ -1,0 +1,21 @@
+/* Material 3 typography (system variables defined by mat.theme in material-theme.scss) */
+.mat-headline-large {
+  font: var(--mat-sys-headline-large);
+  letter-spacing: var(--mat-sys-headline-large-tracking);
+  color: var(--mat-sys-on-surface);
+  margin: 0 0 16px;
+}
+
+.mat-title-large {
+  font: var(--mat-sys-title-large);
+  letter-spacing: var(--mat-sys-title-large-tracking);
+  color: var(--mat-sys-on-surface-variant);
+  margin: 0 0 12px;
+}
+
+/* Buttons below the pilot select, spaced apart */
+.pilot-actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+}

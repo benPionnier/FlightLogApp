@@ -1,10 +1,10 @@
-<h1>{{myTitle}}</h1>
+<h1 class="mat-headline-large">{{ myTitle }}</h1>
 
 
 
-<h2>Pilot</h2>
+<h2 class="mat-title-large">Pilot</h2>
 
-
+<div class="pilot">
 <mat-form-field>
   <mat-label>Select a pilot</mat-label>
   <mat-select [formControl]="pilotControl" required>
@@ -18,6 +18,9 @@
   }
 </mat-form-field>
 
-<h4>Selected Pilot: {{ pilotControl.value?.getFullName() }}</h4>
-<button mat-raised-button color="primary" [disabled]="!pilotControl.value" (click)="openPilotDialog(pilotControl.value)">Edit Pilot</button>
-<button matButton="tonal" color="primary" (click)="openPilotDialog(null)">Add Pilot</button>
+<!-- <h4>Selected Pilot: {{ pilotControl.value?.getFullName() }}</h4> -->
+<div class="pilot-actions">
+  <button mat-raised-button color="primary" [disabled]="!pilotControl.value" (click)="openPilotDialog(pilotControl.value)">Edit Pilot</button>
+  <button matButton="tonal" color="primary" (click)="openPilotDialog(null)">Add Pilot</button>
+</div>
+</div>
