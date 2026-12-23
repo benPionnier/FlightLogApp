@@ -1,4 +1,5 @@
 import { Component, inject, NgModule, OnInit } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { MatDialog } from '@angular/material/dialog';
 import { ReactiveFormsModule, FormControl, Validators, FormsModule } from '@angular/forms';
@@ -9,11 +10,12 @@ import { PilotService } from './services/pilot.service';
 import { Pilot } from './models/Pilot';
 import { PilotComponent, PilotDialogData, PilotDialogResult } from './components/pilot/pilot.component';
 import { MatButtonModule } from '@angular/material/button';
+import { MatTabsModule } from '@angular/material/tabs';
 
 
 @Component({
   selector: 'app-root',
-  imports: [ ReactiveFormsModule, MatFormFieldModule, MatSelectModule, MatButtonModule],
+  imports: [ ReactiveFormsModule, MatFormFieldModule, MatSelectModule, MatButtonModule, MatTabsModule],
   templateUrl: './app.html',
   styleUrls: ['./app.css']
 })
@@ -22,6 +24,7 @@ export class App implements OnInit {
   private readonly errorNotifier = inject(ErrorNotifier);
   protected readonly myTitle = 'Flight log';
   protected readonly pilotControl = new FormControl<Pilot | null>(null, Validators.required);
+  protected readonly selectedPilot = toSignal(this.pilotControl.valueChanges, { initialValue: null });
   protected pilots: Pilot[] = [];
   private readonly dialog = inject(MatDialog);
   

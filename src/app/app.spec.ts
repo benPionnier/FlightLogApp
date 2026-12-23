@@ -41,4 +41,20 @@ describe('App', () => {
 
     expect(notify).toHaveBeenCalledWith('Failed to load the pilots.', error);
   });
+
+  it('should show the hangar and flights tabs for the selected pilot', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+
+    const tabs = (fixture.nativeElement as HTMLElement).querySelectorAll('[role="tab"]');
+    expect(Array.from(tabs, (tab) => tab.textContent?.trim())).toEqual(['Hangar', 'Flights']);
+  });
+
+  it('should hide the tabs when no pilot is selected', async () => {
+    TestBed.overrideProvider(PilotService, { useValue: { getPilots: () => of([]) } });
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('mat-tab-group')).toBeNull();
+  });
 });

@@ -21,7 +21,7 @@ npx prettier --check <fichiers>                                 # formatage
 
 - Sans `--watch=false`, `npm test` peut rester en mode watch.
 - L'application attend l'API sur `https://localhost:7262/api/v1` (`src/environments/environment.ts`). Sans elle, la liste des pilotes reste vide et un message d'erreur s'affiche.
-- Le build affiche un avertissement de budget déjà connu (bundle initial d'environ 735 kB pour 500 kB). Il n'échoue qu'à partir de 1 MB.
+- Le build affiche un avertissement de budget déjà connu (bundle initial d'environ 785 kB pour 500 kB). Il n'échoue qu'à partir de 1 MB.
 - Ni ESLint ni tests e2e : `ng lint` et `ng e2e` ne sont pas configurés, même si le README cite `ng e2e`.
 
 ## Conventions
