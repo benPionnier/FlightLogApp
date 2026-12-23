@@ -239,7 +239,7 @@ type PilotDialogResult =
 ## 9. UI et style
 
 - Material 3 : utiliser les variables système `--mat-sys-*` (couleurs, typo) plutôt que des valeurs en dur. Exemple : `.delete-button` s'appuie sur `--mat-sys-error`.
-- Les classes `.mat-headline-large` / `.mat-title-large` de `app.css` appliquent la typo M3.
+- La classe `.mat-headline-large` de `app.css` applique la typo M3.
 - Formulaires : `mat-form-field appearance="outline"`, lignes en `flex-wrap` (`.form-row`), messages via `<mat-error>` avec `@if`.
 - Icônes : `mat-icon` (police Material Icons).
 - Budget CSS par composant : 4 kB (alerte) / 8 kB (erreur) en build production.
@@ -261,7 +261,7 @@ Exemple : **gérer les vols d'un pilote** (`FlightLog`).
 1. **Modèle** — `src/app/models/FlightLog.ts` : classe avec constructeur à options, `fromJson`, champs typés (date au format `yyyy-MM-dd`). Remplacer `flightLogs: any[]` par `FlightLog[]` dans `Pilot` et mapper dans `Pilot.fromJson`.
 2. **Service** — `src/app/services/flight-log.service.ts` : `providedIn: 'root'`, `inject(HttpClient)`, URL bâtie sur `environment.apiBaseUrl`, un type `...ApiDto`, mapping `fromJson` dans un `pipe(map(...))`. Vérifier le contrat réel de l'API (ex. `/pilots/{id}/flightlogs` ou `/flightlogs`).
 3. **Composant** — `ng generate component components/flight-log` puis passer en standalone avec les modules Material importés explicitement. Pour un formulaire en dialogue : reprendre le schéma `PilotDialogData` / `PilotDialogResult`.
-4. **Branchement** — soit dans `app.html` (sous le choix du pilote, en réagissant à `pilotControl.valueChanges`), soit via une **route** dans `app.routes.ts` + `<router-outlet>` dans `app.html` si l'application devient multi-pages.
+4. **Branchement** — soit dans `app.html` (dans l'onglet concerné, en passant `selectedPilot()` en `input()` ; les onglets ne sont pas recréés au changement de pilote, le composant doit donc recharger ses données quand cet `input()` change), soit via une **route** dans `app.routes.ts` + `<router-outlet>` dans `app.html` si l'application devient multi-pages.
 5. **Dates et durées** — réutiliser `shared/iso-date.ts` et `shared/flight-time.ts`.
 6. **Tests** — un `*.spec.ts` par composant et service, avec stubs ; pour un service, utiliser `provideHttpClientTesting()` et `HttpTestingController`.
 7. **Vérifier** — `npm test`, `npm run build`, puis l'application avec l'API démarrée.

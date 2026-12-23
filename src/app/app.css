@@ -6,13 +6,6 @@
   margin: 0 0 16px;
 }
 
-.mat-title-large {
-  font: var(--mat-sys-title-large);
-  letter-spacing: var(--mat-sys-title-large-tracking);
-  color: var(--mat-sys-on-surface-variant);
-  margin: 0 0 12px;
-}
-
 /* Pilot select and its buttons on one line, wrapping on narrow screens */
 .pilot {
   display: flex;

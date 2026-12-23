@@ -1,12 +1,7 @@
 <h1 class="mat-headline-large">{{ myTitle }}</h1>
 
-
-
-<!--<h2 class="mat-title-large">Pilot</h2>-->
-
 <div class="pilot">
 <mat-form-field>
-  <!--<mat-label>Select a pilot</mat-label>-->
   <mat-select [formControl]="pilotControl" required aria-label="Pilot" placeholder="Select a pilot">
     <mat-option>--</mat-option>
     @for (pilot of pilots; track pilot.id) {
@@ -18,11 +13,10 @@
   }
 </mat-form-field>
 
-<!-- <h4>Selected Pilot: {{ pilotControl.value?.getFullName() }}</h4> -->
-<!--<div class="pilot-actions">-->
-  <button mat-raised-button color="primary" [disabled]="!pilotControl.value" (click)="openPilotDialog(pilotControl.value)">Edit</button>
-  <button matButton="tonal" color="primary" (click)="openPilotDialog(null)">Add</button>
-<!--</div>-->
+<div class="pilot-actions">
+  <button mat-raised-button color="primary" aria-label="Edit pilot" [disabled]="!pilotControl.value" (click)="openPilotDialog(pilotControl.value)">Edit pilot</button>
+  <button matButton="tonal" color="primary" aria-label="Add pilot" (click)="openPilotDialog(null)">Add pilot</button>
+</div>
 </div>
 
 @if (selectedPilot()) {
