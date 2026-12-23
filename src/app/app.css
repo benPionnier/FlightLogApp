@@ -13,9 +13,20 @@
   margin: 0 0 12px;
 }
 
-/* Buttons below the pilot select, spaced apart */
+/* Pilot select and its buttons on one line, wrapping on narrow screens */
+.pilot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 16px;
+}
+
 .pilot-actions {
   display: flex;
   gap: 16px;
-  margin-top: 8px;
+}
+
+/* Hangar and flights tabs, set apart from the pilot buttons */
+mat-tab-group {
+  margin-top: 24px;
 }

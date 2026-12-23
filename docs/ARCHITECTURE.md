@@ -18,7 +18,7 @@ Fonctionnalités actuelles :
 Pas encore implémenté : 
 - le **hangar** : les aéronefs utilisés par le pilote ((`gliders`) tableau, ajout, modification et suppression),
 - les **vols** (`flightLogs`) du pilote (tableau, ajout, modification et suppression), 
-- Regrouper **vols** & **hangar** du pilote dans un Tabs,
+- le contenu des onglets **Hangar** et **Flights** : `App` les affiche pour le pilote sélectionné, avec un texte provisoire,
 - le routage, 
 - l'authentification.
 
