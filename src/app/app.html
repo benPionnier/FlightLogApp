@@ -14,8 +14,8 @@
 </mat-form-field>
 
 <div class="pilot-actions">
-  <button mat-raised-button color="primary" aria-label="Edit pilot" [disabled]="!pilotControl.value" (click)="openPilotDialog(pilotControl.value)">Edit pilot</button>
-  <button matButton="tonal" color="primary" aria-label="Add pilot" (click)="openPilotDialog(null)">Add pilot</button>
+  <button mat-raised-button color="primary" [disabled]="!pilotControl.value" (click)="openPilotDialog(pilotControl.value)">Edit pilot</button>
+  <button matButton="tonal" color="primary" (click)="openPilotDialog(null)">Add pilot</button>
 </div>
 </div>
 
