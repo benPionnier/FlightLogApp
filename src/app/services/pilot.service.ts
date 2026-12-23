@@ -40,7 +40,9 @@ export class PilotService {
 	}
 
 	public updatePilot(pilot: Pilot): Observable<Pilot> {
-		return this.http.put<PilotApiDto | null>(`${this.pilotsUrl}/${pilot.id}`, pilot).pipe(
+		// The API does not return the flight logs with the pilot: never send back our empty list.
+		const { flightLogs, ...body } = pilot;
+		return this.http.put<PilotApiDto | null>(`${this.pilotsUrl}/${pilot.id}`, body).pipe(
 			// The API may answer 204 No Content: fall back to the pilot that was sent.
 			map((updatedPilot) => Pilot.fromJson(updatedPilot ?? pilot))
 		);

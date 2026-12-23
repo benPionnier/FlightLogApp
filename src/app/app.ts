@@ -4,6 +4,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ReactiveFormsModule, FormControl, Validators, FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
+import { ErrorNotifier } from './services/error-notifier.service';
 import { PilotService } from './services/pilot.service';
 import { Pilot } from './models/Pilot';
 import { PilotComponent, PilotDialogData, PilotDialogResult } from './components/pilot/pilot.component';
@@ -18,6 +19,7 @@ import { MatButtonModule } from '@angular/material/button';
 })
 export class App implements OnInit {
   private readonly pilotService = inject(PilotService);
+  private readonly errorNotifier = inject(ErrorNotifier);
   protected readonly myTitle = 'Flight log';
   protected readonly pilotControl = new FormControl<Pilot | null>(null, Validators.required);
   protected pilots: Pilot[] = [];
@@ -35,7 +37,7 @@ export class App implements OnInit {
         }
       },
       error: (error: unknown) => {
-        console.error('Failed to load pilots from API.', error);
+        this.errorNotifier.notify('Failed to load the pilots.', error);
       }
     });
   }
