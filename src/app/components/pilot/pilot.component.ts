@@ -1,8 +1,10 @@
-import { Component, Inject, inject } from '@angular/core';
+import { Component, Inject, inject, signal } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { Pilot } from '../../models/Pilot';
 import { FormsModule } from '@angular/forms';
+import { ErrorNotifier } from '../../services/error-notifier.service';
 import { PilotService } from '../../services/pilot.service';
+import { toDate, toIsoDate } from '../../shared/iso-date';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
@@ -27,11 +29,12 @@ export type PilotDialogResult =
 })
 export class PilotComponent {
   private readonly pilotService = inject(PilotService);
+  private readonly errorNotifier = inject(ErrorNotifier);
 
   protected readonly pilot: Pilot;
   protected readonly isEditMode: boolean;
-  protected saving = false;
-  protected confirmingDelete = false;
+  protected readonly saving = signal(false);
+  protected readonly confirmingDelete = signal(false);
 
   constructor(
     private readonly dialogRef: MatDialogRef<PilotComponent, PilotDialogResult>,
@@ -47,10 +50,10 @@ export class PilotComponent {
   protected birthDate: Date | null;
 
   protected onSubmit(): void {
-    if (this.saving) {
+    if (this.saving()) {
       return;
     }
-    this.saving = true;
+    this.setSaving(true);
     this.pilot.birthDay = toIsoDate(this.birthDate);
 
     const request$ = this.isEditMode
@@ -60,41 +63,32 @@ export class PilotComponent {
     request$.subscribe({
       next: (savedPilot) => this.dialogRef.close({ action: 'saved', pilot: savedPilot }),
       error: (error: unknown) => {
-        console.error('Failed to save pilot.', error);
-        this.saving = false;
+        this.errorNotifier.notify('Failed to save the pilot.', error);
+        this.setSaving(false);
       }
     });
   }
 
   protected onDelete(): void {
-    if (this.saving || !this.isEditMode) {
+    if (this.saving() || !this.isEditMode) {
       return;
     }
-    this.saving = true;
+    this.setSaving(true);
     const id = this.pilot.id;
 
     this.pilotService.deletePilot(id).subscribe({
       next: () => this.dialogRef.close({ action: 'deleted', id }),
       error: (error: unknown) => {
-        console.error('Failed to delete pilot.', error);
-        this.saving = false;
-        this.confirmingDelete = false;
+        this.errorNotifier.notify('Failed to delete the pilot.', error);
+        this.setSaving(false);
+        this.confirmingDelete.set(false);
       }
     });
   }
-}
 
-/** "yyyy-MM-dd" -> local Date (avoids the UTC shift of new Date("yyyy-MM-dd")). */
-function toDate(isoDate: string): Date | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
-  return match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])) : null;
-}
-
-/** Local Date -> "yyyy-MM-dd" (toISOString would shift the day across time zones). */
-function toIsoDate(date: Date | null): string {
-  if (!date) {
-    return '';
+  /** Closing while a request is pending would hide its result from the pilot list. */
+  private setSaving(saving: boolean): void {
+    this.saving.set(saving);
+    this.dialogRef.disableClose = saving; // Escape and backdrop click
   }
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }

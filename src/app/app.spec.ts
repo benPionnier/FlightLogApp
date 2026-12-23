@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { App } from './app';
+import { ErrorNotifier } from './services/error-notifier.service';
 import { PilotService } from './services/pilot.service';
 import { Pilot } from './models/Pilot';
 
@@ -26,5 +27,18 @@ describe('App', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain('Flight log');
+  });
+
+  it('should tell the user when the pilots cannot be loaded', () => {
+    const error = new Error('boom');
+    const notify = vi.fn();
+    TestBed.overrideProvider(PilotService, {
+      useValue: { getPilots: () => throwError(() => error) },
+    });
+    TestBed.overrideProvider(ErrorNotifier, { useValue: { notify } });
+
+    TestBed.createComponent(App).detectChanges();
+
+    expect(notify).toHaveBeenCalledWith('Failed to load the pilots.', error);
   });
 });
