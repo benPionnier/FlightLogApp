@@ -53,7 +53,7 @@ export class PilotComponent {
     if (this.saving()) {
       return;
     }
-    this.saving.set(true);
+    this.setSaving(true);
     this.pilot.birthDay = toIsoDate(this.birthDate);
 
     const request$ = this.isEditMode
@@ -64,7 +64,7 @@ export class PilotComponent {
       next: (savedPilot) => this.dialogRef.close({ action: 'saved', pilot: savedPilot }),
       error: (error: unknown) => {
         this.errorNotifier.notify('Failed to save the pilot.', error);
-        this.saving.set(false);
+        this.setSaving(false);
       }
     });
   }
@@ -73,16 +73,22 @@ export class PilotComponent {
     if (this.saving() || !this.isEditMode) {
       return;
     }
-    this.saving.set(true);
+    this.setSaving(true);
     const id = this.pilot.id;
 
     this.pilotService.deletePilot(id).subscribe({
       next: () => this.dialogRef.close({ action: 'deleted', id }),
       error: (error: unknown) => {
         this.errorNotifier.notify('Failed to delete the pilot.', error);
-        this.saving.set(false);
+        this.setSaving(false);
         this.confirmingDelete.set(false);
       }
     });
+  }
+
+  /** Closing while a request is pending would hide its result from the pilot list. */
+  private setSaving(saving: boolean): void {
+    this.saving.set(saving);
+    this.dialogRef.disableClose = saving; // Escape and backdrop click
   }
 }

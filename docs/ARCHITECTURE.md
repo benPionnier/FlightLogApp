@@ -173,7 +173,7 @@ Base : `environment.apiBaseUrl` = `https://localhost:7262/api/v1`
 
 ### Ressources pas encore utilisées par le front
 
-Contrat publié par l'API : `https://localhost:7262/openapi/v1.json`. Chaque ressource offre `GET` (liste et unitaire), `POST` (201), `PUT` (204) et `DELETE` (204). Les erreurs 400 / 404 ont un corps texte.
+Contrat publié par l'API : `https://localhost:7262/openapi/v1.json`. Chaque ressource offre `GET` (liste et unitaire), `POST` (201), `PUT` (204) et `DELETE` (204). Les erreurs 400 / 404 ont en général un corps JSON `ProblemDetails` ; seuls le hangar (404 / 409) et le refus métier de `POST /flights` (400) renvoient un message texte. Ne pas afficher `error.error` sans vérifier son type.
 
 | Ressource | Clé | Champs |
 |---|---|---|
@@ -218,7 +218,7 @@ Les heures antérieures (C4) sont stockées dans les champs `previousPage…` de
 1. `openPilotDialog(pilot | null)` ouvre `PilotComponent` (largeur 500px).
 2. Le dialogue travaille sur une **copie** (`Pilot.fromJson(data.pilot)`), donc *Cancel* ne modifie rien.
 3. Mode édition si `pilot.id` est renseigné → `updatePilot`, sinon `createPilot`.
-4. Le flag `saving` empêche le double envoi.
+4. Le flag `saving` empêche le double envoi et la fermeture du dialogue (*Cancel*, Échap, clic à l'extérieur) tant que l'API n'a pas répondu.
 5. Fermeture avec `{ action: 'saved', pilot }` → `App` remplace ou ajoute le pilote et le sélectionne.
 
 ### Suppression

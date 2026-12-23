@@ -67,7 +67,7 @@
         </button>
       }
       <span class="spacer"></span>
-      <button mat-button type="button" mat-dialog-close>Cancel</button>
+      <button mat-button type="button" mat-dialog-close [disabled]="saving()">Cancel</button>
       <button mat-flat-button type="submit" [disabled]="pilotForm.invalid || saving()">
         <mat-icon>{{ isEditMode ? 'save' : 'person_add' }}</mat-icon>
         {{ isEditMode ? 'Save' : 'Create' }}

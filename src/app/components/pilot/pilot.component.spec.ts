@@ -9,7 +9,7 @@ import { Pilot } from '../../models/Pilot';
 
 describe('PilotComponent', () => {
   let fixture: ComponentFixture<PilotComponent>;
-  let dialogRef: { close: ReturnType<typeof vi.fn> };
+  let dialogRef: { close: ReturnType<typeof vi.fn>; disableClose: boolean };
   let pilotService: {
     deletePilot: ReturnType<typeof vi.fn>;
     updatePilot: ReturnType<typeof vi.fn>;
@@ -25,7 +25,7 @@ describe('PilotComponent', () => {
   });
 
   async function setup(data: PilotDialogData): Promise<HTMLElement> {
-    dialogRef = { close: vi.fn() };
+    dialogRef = { close: vi.fn(), disableClose: false };
     pilotService = {
       deletePilot: vi.fn(() => of(undefined)),
       updatePilot: vi.fn((pilot: Pilot) => of(pilot)),
@@ -114,6 +114,22 @@ describe('PilotComponent', () => {
     expect(findButton(root, 'Save')!.disabled).toBe(false);
     findButton(root, 'Save')!.click();
     expect(dialogRef.close).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not be closable while a request is pending', async () => {
+    const root = await setup({ pilot: existingPilot });
+    const response = new Subject<Pilot>();
+    pilotService.updatePilot.mockReturnValueOnce(response);
+
+    findButton(root, 'Save')!.click();
+    await fixture.whenStable();
+    expect(findButton(root, 'Cancel')!.disabled).toBe(true);
+    expect(dialogRef.disableClose).toBe(true);
+
+    response.error(new Error('boom'));
+    await fixture.whenStable();
+    expect(findButton(root, 'Cancel')!.disabled).toBe(false);
+    expect(dialogRef.disableClose).toBe(false);
   });
 
   it('should report a failed deletion and stay open', async () => {

@@ -42,7 +42,7 @@ Le **total général** des heures antérieures n'est pas saisi : l'application l
 
 | # | Règle |
 |---|---|
-| C1 | À l'affichage d'un carnet, la **dernière page du carnet** est sélectionnée par défaut, même si elle ne contient pas encore de vol. |
+| C1 | À l'affichage d'un carnet, la **page en cours de saisie** est sélectionnée par défaut : la dernière page contenant un vol, ou la page suivante si celle-ci est pleine (voir C10). Un carnet sans vol s'ouvre sur la **première page**, un carnet plein sur sa **dernière page**. |
 | C2 | Une page contient au maximum le **nombre de vols par page** renseigné à la création du carnet. |
 | C3 | **Haut de page — Report** : les totaux reprennent les « totaux à reporter » de la page précédente. |
 | C4 | Sur la **première page** d'un carnet, le report est alimenté par les **heures antérieures** renseignées à la création du carnet. |
@@ -92,7 +92,7 @@ Totaux :
 | | Double commande | Cdt de bord | Instructeur | Total général |
 |---|---|---|---|---|
 | Report (page précédente) | 189h52 | 581h16 | 0h00 | 771h08 |
-| Vols de la page (11 vols) | 0h10 | 10h51 | 0h00 | |
+| Vols de la page (10 vols) | 0h10 | 10h51 | 0h00 | |
 | **Totaux à reporter** | **190h02** | **592h07** | **0h00** | **782h09** |
 
 Cet exemple montre aussi qu'un vol en **Pilote** peut être compté en **double commande** (22/09/2014) : la fonction à bord n'impose pas la colonne d'heures. /!\ erreur de saisie possible sur cette ligne /!\
