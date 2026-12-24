@@ -1,0 +1,124 @@
+<h2 mat-dialog-title>
+  {{ removeOnly ? 'Remove Glider' : isEditMode ? 'Edit Glider' : 'Add Glider' }}
+</h2>
+
+<form #gliderForm="ngForm" (ngSubmit)="onSubmit()">
+  @if (!removeOnly) {
+    <mat-dialog-content>
+      <div class="form-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Registration</mat-label>
+          <input
+            matInput
+            type="text"
+            required
+            pattern="\s*[A-Za-z0-9\-]+\s*"
+            autocomplete="off"
+            id="registration"
+            name="registration"
+            [readonly]="isEditMode"
+            [(ngModel)]="glider.registration"
+            (ngModelChange)="onRegistrationChange()"
+            #registration="ngModel"
+          />
+          @if (isEditMode) {
+            <mat-hint>The registration cannot be changed</mat-hint>
+          } @else if (isKnownGlider()) {
+            <mat-hint>Known glider: its characteristics are filled in</mat-hint>
+          }
+          @if (registration.hasError('pattern')) {
+            <mat-error>Only letters, digits and hyphens</mat-error>
+          } @else if (registration.invalid && registration.touched) {
+            <mat-error>Registration is required</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Type</mat-label>
+          <input
+            matInput
+            type="text"
+            required
+            id="type"
+            name="type"
+            [disabled]="isKnownGlider()"
+            [(ngModel)]="glider.type"
+            #type="ngModel"
+          />
+          @if (type.invalid && type.touched) {
+            <mat-error>Type is required</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="form-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Wingspan</mat-label>
+          <input
+            matInput
+            type="number"
+            required
+            pattern="[1-9][0-9]?"
+            id="wingspan"
+            name="wingspan"
+            [disabled]="isKnownGlider()"
+            [(ngModel)]="glider.wingspan"
+            #wingspan="ngModel"
+          />
+          <span matTextSuffix>m</span>
+          @if (wingspan.invalid && wingspan.touched) {
+            <mat-error>Whole number of meters, from 1 to 99</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-checkbox
+          name="isSingleSeat"
+          [disabled]="isKnownGlider()"
+          [(ngModel)]="glider.isSingleSeat"
+          >Single-seat</mat-checkbox
+        >
+      </div>
+
+      @if (isEditMode) {
+        <p>Changes apply to every pilot who uses this glider.</p>
+      }
+    </mat-dialog-content>
+  }
+
+  <mat-dialog-actions>
+    @if (confirmingRemoval()) {
+      <span class="delete-question">Remove {{ glider.registration }} from the hangar?</span>
+      <span class="spacer"></span>
+      <button mat-button type="button" [disabled]="saving()" (click)="leaveRemoval()">No</button>
+      <button
+        mat-flat-button
+        type="button"
+        class="delete-button"
+        [disabled]="saving()"
+        (click)="onRemove()"
+      >
+        <mat-icon>delete</mat-icon>
+        Remove
+      </button>
+    } @else {
+      @if (canRemove) {
+        <button
+          mat-button
+          type="button"
+          class="delete-button-text"
+          [disabled]="saving()"
+          (click)="confirmingRemoval.set(true)"
+        >
+          <mat-icon>delete</mat-icon>
+          Remove
+        </button>
+      }
+      <span class="spacer"></span>
+      <button mat-button type="button" mat-dialog-close [disabled]="saving()">Cancel</button>
+      <button mat-flat-button type="submit" [disabled]="gliderForm.invalid || saving()">
+        <mat-icon>{{ isEditMode ? 'save' : 'add' }}</mat-icon>
+        {{ isEditMode ? 'Save' : 'Add' }}
+      </button>
+    }
+  </mat-dialog-actions>
+</form>

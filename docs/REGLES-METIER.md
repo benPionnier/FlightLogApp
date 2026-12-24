@@ -1,6 +1,6 @@
 # FlightLogApp — Règles d'utilisation
 
-> Règles fonctionnelles de l'application. Elles servent de référence pour les développements à venir (hangar, carnets de vol) et pour les tests. Pour l'architecture technique, voir [ARCHITECTURE.md](ARCHITECTURE.md).
+> Règles fonctionnelles de l'application. Elles servent de référence pour les développements à venir (carnets de vol) et pour les tests. Pour l'architecture technique, voir [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Toutes les données affichées dans les onglets **Hangar** et **Vols** concernent le **pilote sélectionné**.
 
@@ -10,7 +10,9 @@ Toutes les données affichées dans les onglets **Hangar** et **Vols** concernen
 |---|---|
 | H1 | Le hangar contient les planeurs / aéronefs utilisés par le pilote sélectionné. |
 | H2 | Un planeur (identifié par son immatriculation) ne peut figurer **qu'une seule fois** dans le hangar d'un pilote (même si le planeur peut être utilisé par plusieurs pilotes). |
-| H3 | Un planeur utilisé dans au moins une ligne de vol du pilote **ne peut pas être retiré** de son hangar. |
+| H3 | Un planeur utilisé dans au moins une ligne de vol du pilote **ne peut pas être retiré** de son hangar. Le retrait n'est alors pas proposé. |
+| H4 | Les caractéristiques d'un planeur (type, envergure, nombre de places) sont **communes à tous les pilotes** : les modifier depuis un hangar les modifie pour tous. À l'ajout d'un planeur déjà connu, elles sont reprises telles quelles. |
+| H5 | L'**immatriculation** d'un planeur n'est **plus modifiable** une fois le planeur créé. |
 
 ## 2. Onglet Vols
 

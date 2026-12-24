@@ -9,13 +9,14 @@ import { ErrorNotifier } from './services/error-notifier.service';
 import { PilotService } from './services/pilot.service';
 import { Pilot } from './models/Pilot';
 import { PilotComponent, PilotDialogData, PilotDialogResult } from './components/pilot/pilot.component';
+import { HangarComponent } from './components/hangar/hangar.component';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTabsModule } from '@angular/material/tabs';
 
 
 @Component({
   selector: 'app-root',
-  imports: [ ReactiveFormsModule, MatFormFieldModule, MatSelectModule, MatButtonModule, MatTabsModule],
+  imports: [ ReactiveFormsModule, MatFormFieldModule, MatSelectModule, MatButtonModule, MatTabsModule, HangarComponent],
   templateUrl: './app.html',
   styleUrls: ['./app.css']
 })

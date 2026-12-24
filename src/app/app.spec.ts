@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { App } from './app';
 import { ErrorNotifier } from './services/error-notifier.service';
+import { GliderService } from './services/glider.service';
 import { PilotService } from './services/pilot.service';
 import { Pilot } from './models/Pilot';
 
@@ -12,7 +13,10 @@ describe('App', () => {
     await TestBed.configureTestingModule({
       imports: [App],
       // Stub the service so the tests never call the real API.
-      providers: [{ provide: PilotService, useValue: { getPilots: () => of(pilots) } }],
+      providers: [
+        { provide: PilotService, useValue: { getPilots: () => of(pilots) } },
+        { provide: GliderService, useValue: { getHangar: () => of([]), getFlownRegistrations: () => of(new Set()) } },
+      ],
     }).compileComponents();
   });
 
@@ -48,6 +52,7 @@ describe('App', () => {
 
     const tabs = (fixture.nativeElement as HTMLElement).querySelectorAll('[role="tab"]');
     expect(Array.from(tabs, (tab) => tab.textContent?.trim())).toEqual(['Hangar', 'Flights']);
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-hangar')).not.toBeNull();
   });
 
   it('should hide the tabs when no pilot is selected', async () => {

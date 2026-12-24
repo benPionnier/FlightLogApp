@@ -4,7 +4,7 @@
 
 ## 1. Vue d'ensemble
 
-FlightLogApp est un **front-end Angular** de carnet de vol. Il consomme une **API REST externe** (hors de ce dépôt) qui expose les pilotes et, à terme, leurs vols.
+FlightLogApp est un **front-end Angular** de carnet de vol. Il consomme une **API REST externe** (hors de ce dépôt) qui expose les pilotes, leur hangar et, à terme, leurs vols.
 
 Fonctionnalités actuelles :
 
@@ -14,11 +14,12 @@ Fonctionnalités actuelles :
 | Créer un pilote (dialogue) | `PilotComponent` |
 | Modifier un pilote (dialogue) | `PilotComponent` |
 | Supprimer un pilote, avec confirmation en ligne | `PilotComponent` |
+| Lister les planeurs du hangar du pilote sélectionné (tableau) | `HangarComponent` |
+| Ajouter un planeur au hangar, modifier ses caractéristiques, le retirer du hangar (dialogue) | `GliderComponent` |
 
 Pas encore implémenté : 
-- le **hangar** : les aéronefs utilisés par le pilote ((`gliders`) tableau, ajout, modification et suppression),
 - les **vols** (`flightLogs`) du pilote (tableau, ajout, modification et suppression), 
-- le contenu des onglets **Hangar** et **Flights** : `App` les affiche pour le pilote sélectionné, avec un texte provisoire,
+- le contenu de l'onglet **Flights** : `App` l'affiche pour le pilote sélectionné, avec un texte provisoire,
 - le routage, 
 - l'authentification.
 
@@ -28,9 +29,9 @@ Pas encore implémenté :
 |---|---|
 | Framework | Angular 21 (composants **standalone**, nouveau control flow `@if` / `@for`) |
 | UI | Angular Material 21 (Material 3), thème `azure` / `blue`, police Roboto |
-| Formulaires | `ReactiveFormsModule` (sélection du pilote) et `FormsModule` / `ngModel` (dialogue pilote) |
+| Formulaires | `ReactiveFormsModule` (sélection du pilote) et `FormsModule` / `ngModel` (dialogues pilote et planeur) |
 | HTTP | `HttpClient` via `provideHttpClient()` |
-| Réactivité | RxJS 7.8 ; signals pour l'état du dialogue pilote. Application **zoneless** : pas de `zone.js` |
+| Réactivité | RxJS 7.8 ; signals pour l'état des dialogues et du hangar. Application **zoneless** : pas de `zone.js` |
 | Tests | Vitest 4 + jsdom, lancés par `@angular/build:unit-test` |
 | Formatage | Prettier (`printWidth: 100`, `singleQuote: true`) |
 | Langage | TypeScript 5.9 |
@@ -73,15 +74,20 @@ src/
     ├── app.ts / .html / .css    # composant racine : sélection + actions pilote
     ├── app.spec.ts
     ├── models/
+    │   ├── Glider.ts            # planeur + mapping JSON
     │   └── Pilot.ts             # classe métier + mapping JSON
     ├── services/
     │   ├── error-notifier.service.ts # message d'erreur à l'utilisateur (snackbar) + console
+    │   ├── glider.service.ts    # catalogue /gliders et hangar /pilots/{id}/gliders
     │   └── pilot.service.ts     # CRUD HTTP /pilots
     ├── components/
+    │   ├── glider/              # dialogue ajout / édition / retrait d'un planeur
+    │   ├── hangar/              # tableau des planeurs du pilote (onglet Hangar)
     │   └── pilot/               # dialogue création / édition / suppression
-    │       ├── pilot.component.ts / .html / .css
+    │       ├── pilot.component.ts / .html
     │       └── pilot.component.spec.ts
     └── shared/
+        ├── dialog-form.css      # style commun des dialogues à formulaire
         ├── flight-time.ts       # minutes <-> « 203h04 »
         ├── fr-date-adapter.ts   # saisie des dates en jj/mm/aaaa
         ├── iso-date.ts          # « yyyy-MM-dd » <-> Date locale
@@ -99,8 +105,12 @@ flowchart LR
         Dlg["PilotComponent<br/>(MatDialog)"]
         Svc["PilotService"]
         Model["Pilot<br/>(modèle)"]
+        Hangar["HangarComponent<br/>(onglet Hangar)"]
+        GDlg["GliderComponent<br/>(MatDialog)"]
+        GSvc["GliderService"]
+        GModel["Glider<br/>(modèle)"]
     end
-    API[("API REST<br/>/api/v1/pilots")]
+    API[("API REST<br/>/api/v1")]
 
     App -- "open(data: {pilot})" --> Dlg
     Dlg -- "afterClosed(): PilotDialogResult" --> App
@@ -108,6 +118,13 @@ flowchart LR
     Dlg -- "create / update / delete" --> Svc
     Svc -- HttpClient --> API
     Svc -- "Pilot.fromJson" --> Model
+    App -- "[pilot]" --> Hangar
+    Hangar -- "open(data: {pilotId, glider})" --> GDlg
+    GDlg -- "afterClosed(): GliderDialogResult" --> Hangar
+    Hangar -- "getHangar / getFlownRegistrations" --> GSvc
+    GDlg -- "getGliders / addToHangar / updateGlider / removeFromHangar" --> GSvc
+    GSvc -- HttpClient --> API
+    GSvc -- "Glider.fromJson" --> GModel
 ```
 
 ### Couches
@@ -115,7 +132,8 @@ flowchart LR
 - **Modèle** (`models/`) : classes TypeScript avec un constructeur à objet d'options, des méthodes métier (`getFullName()`) et une fabrique `static fromJson(json)` qui normalise la réponse API.
 - **Service** (`services/`) : `@Injectable({ providedIn: 'root' })`, injecté par `inject()`. Chaque méthode renvoie un `Observable<Modèle>` déjà mappé via `fromJson`. Le service ne garde **aucun état** (pas de cache).
 - **Composant racine** (`App`) : détient la liste `pilots` en mémoire et la met à jour localement à partir du résultat du dialogue (pas de rechargement depuis l'API).
-- **Dialogue** (`PilotComponent`) : reçoit les données par `MAT_DIALOG_DATA`, appelle le service lui-même, puis se ferme avec un résultat typé.
+- **Hangar** (`HangarComponent`) : reçoit le pilote par `input()`, recharge la liste quand l'`id` du pilote change (`switchMap` : une réponse tardive du pilote précédent est ignorée), puis la met à jour localement à partir du résultat du dialogue.
+- **Dialogues** (`PilotComponent`, `GliderComponent`) : reçoivent les données par `MAT_DIALOG_DATA`, appellent le service eux-mêmes, puis se ferment avec un résultat typé.
 - **Shared** (`shared/`) : éléments transverses et fonctions pures (dates, durées, totaux du carnet).
 - **Erreurs** : dans le `error` d'un `subscribe`, appeler `ErrorNotifier.notify(message, error)`. Il affiche une snackbar et écrit le détail dans la console.
 - **État modifié dans un callback asynchrone** : utiliser un `signal`. Sans `zone.js`, changer un champ simple dans un `subscribe` ne rafraîchit pas l'écran.
@@ -147,6 +165,15 @@ flowchart LR
 - la casse du champ date (`birthDay` **ou** `birthday`) ;
 - un datetime ISO complet, tronqué aux 10 premiers caractères.
 
+### `Glider`
+
+| Champ | Type | Remarque |
+|---|---|---|
+| `registration` | `string` | Clé, non modifiable après création ; enregistrée en majuscules et sans espaces autour. Lettres, chiffres et tirets (contrôle du formulaire) |
+| `type` | `string` | Obligatoire (formulaire) ; peut être `null` côté API |
+| `wingspan` | `number \| null` | Mètres entiers, de 1 à 99 (formulaire), 15 par défaut ; `null` seulement quand le champ est vide |
+| `isSingleSeat` | `boolean` | Monoplace ; `false` par défaut |
+
 ### Gestion des dates
 
 Les dates circulent en **chaîne `yyyy-MM-dd`** entre le modèle et l'API, et en **`Date` locale** dans le datepicker. La conversion est faite par `toDate()` / `toIsoDate()` (`shared/iso-date.ts`), qui évitent volontairement `new Date("yyyy-MM-dd")` et `toISOString()` (décalage UTC d'un jour). `FrDateAdapter` corrige la saisie clavier (`04/03/1980` = 4 mars, pas 3 avril) et rejette les dates impossibles (`31/02/2000`).
@@ -171,7 +198,9 @@ Base : `environment.apiBaseUrl` = `https://localhost:7262/api/v1`
 
 `PilotApiDto` : `{ id, firstName, lastName, birthDay, licenseNumber }`. Le schéma OpenAPI annonce `birthday` et `flightLogs`, mais l'API renvoie `birthDay` et omet `flightLogs`.
 
-### Ressources pas encore utilisées par le front
+### Autres ressources
+
+Le front utilise `/gliders` (sauf `DELETE`), `/pilots/{id}/gliders` et `/pilots/{id}/flightlogs` (seulement les immatriculations des vols). Les autres ressources ne sont pas encore utilisées.
 
 Contrat publié par l'API : `https://localhost:7262/openapi/v1.json`. Chaque ressource offre `GET` (liste et unitaire), `POST` (201), `PUT` (204) et `DELETE` (204). Les erreurs 400 / 404 ont en général un corps JSON `ProblemDetails` ; seuls le hangar (404 / 409) et le refus métier de `POST /flights` (400) renvoient un message texte. Ne pas afficher `error.error` sans vérifier son type.
 
@@ -187,11 +216,11 @@ Constaté sur l'API locale en décembre 2026 :
 - les durées sont en **minutes** ; une colonne vide vaut `0` ;
 - sur `/flightlogs` et `/pages`, `pages` et `flights` sont renvoyés à `null`, même en lecture unitaire ;
 - pour les carnets d'un pilote, utiliser `/pilots/{id}/flightlogs` (ci-dessous), qui renvoie tout imbriqué ;
-- `/gliders` est un catalogue **commun à tous les pilotes** : ne pas utiliser son `DELETE` pour retirer un planeur d'un hangar.
+- `/gliders` est un catalogue **commun à tous les pilotes** : ne pas utiliser son `DELETE` pour retirer un planeur d'un hangar. Un `PUT` modifie le planeur pour **tous** les pilotes.
 
 ### Routes par pilote
 
-> Disponibles sur la branche `feat/hangar-and-logbooks` de FlightLogAPI, avec `pageCount`, `flightsPerPage` et `lineNumber`. Pas encore sur `main`.
+> Disponibles sur `main` de FlightLogAPI, avec `pageCount`, `flightsPerPage` et `lineNumber`.
 
 | Méthode | URL | Corps | Réponse | Règles |
 |---|---|---|---|---|
@@ -226,12 +255,23 @@ Les heures antérieures (C4) sont stockées dans les champs `previousPage…` de
 2. `deletePilot(id)` → fermeture avec `{ action: 'deleted', id }`.
 3. `App` retire le pilote et sélectionne le premier restant (ou `null`).
 
+### Hangar
+
+1. **Chargement** : `HangarComponent` appelle `getHangar(pilotId)`. Tant que la liste n'est pas chargée (ou si le chargement échoue), ni le tableau ni *Add glider* ne sont affichés.
+2. **Ajout** : le dialogue charge le catalogue. Si l'immatriculation saisie y figure déjà, ses caractéristiques sont reprises et verrouillées. `addToHangar` tente l'ajout au hangar ; sur `404`, il crée le planeur dans le catalogue puis recommence. Sur `409`, un message indique que le planeur est déjà dans le hangar (H2).
+3. **Modification** : `updateGlider` modifie le catalogue, donc le planeur de tous les pilotes ; le dialogue le signale. L'immatriculation est en lecture seule.
+4. **Retrait** : corbeille sur la ligne du tableau (le dialogue s'ouvre alors avec `removeOnly`, sans formulaire) ou bouton *Remove* du dialogue d'édition, avec confirmation → `removeFromHangar`. Les deux ne sont visibles que si le pilote n'a aucun vol sur ce planeur (H3) : `getFlownRegistrations` lit les immatriculations dans `/pilots/{id}/flightlogs`. Si cette lecture échoue, le retrait n'est pas proposé. Cette liste est relue au changement de pilote et à la réouverture de l'onglet Hangar. Le planeur reste dans le catalogue. Sur `409`, un message indique qu'il est utilisé dans un vol (vol ajouté entre-temps).
+
 ### Type de retour du dialogue
 
 ```ts
 type PilotDialogResult =
   | { action: 'saved'; pilot: Pilot }
   | { action: 'deleted'; id: string };
+
+type GliderDialogResult =
+  | { action: 'saved'; glider: Glider }
+  | { action: 'removed'; registration: string };
 ```
 
 `undefined` = dialogue annulé. Ce modèle d'**union discriminée** est à reproduire pour les futurs dialogues.
@@ -241,6 +281,7 @@ type PilotDialogResult =
 - Material 3 : utiliser les variables système `--mat-sys-*` (couleurs, typo) plutôt que des valeurs en dur. Exemple : `.delete-button` s'appuie sur `--mat-sys-error`.
 - La classe `.mat-headline-large` de `app.css` applique la typo M3.
 - Formulaires : `mat-form-field appearance="outline"`, lignes en `flex-wrap` (`.form-row`), messages via `<mat-error>` avec `@if`.
+- Dialogues à formulaire : réutiliser `shared/dialog-form.css` dans `styleUrls`.
 - Icônes : `mat-icon` (police Material Icons).
 - Budget CSS par composant : 4 kB (alerte) / 8 kB (erreur) en build production.
 - Les libellés de l'interface sont en **anglais**, les commentaires du code en anglais.
@@ -252,7 +293,7 @@ type PilotDialogResult =
 - Pour un dialogue : fournir `MatDialogRef` (stub avec `close: vi.fn()`), `MAT_DIALOG_DATA` et `provideNativeDateAdapter()`.
 - Interaction par le DOM (`button.click()` puis `await fixture.whenStable()`).
 
-Couverture actuelle : création de `App` et du titre ; création de `PilotComponent`, absence de *Delete* en création, suppression confirmée et refusée. Sont aussi couverts : la sauvegarde et les erreurs du dialogue, `PilotService`, `Pilot.fromJson`, `ErrorNotifier`, les dates, les durées et les totaux. **Non couverts** : `FrDateAdapter`, la mise à jour de la liste dans `App`.
+Couverture actuelle : création de `App` et du titre ; création de `PilotComponent`, absence de *Delete* en création, suppression confirmée et refusée. Sont aussi couverts : la sauvegarde et les erreurs du dialogue, `PilotService`, `Pilot.fromJson`, le hangar (`HangarComponent`, `GliderComponent`, `GliderService`, `Glider`), `ErrorNotifier`, les dates, les durées et les totaux. **Non couverts** : `FrDateAdapter`, la mise à jour de la liste dans `App`.
 
 ## 11. Ajouter une fonctionnalité : recette
 
@@ -287,5 +328,5 @@ Exemple : **gérer les vols d'un pilote** (`FlightLog`).
 | Pas de routage | `app.routes.ts` | À introduire dès le 2e écran |
 | `PilotComponent` est en réalité un dialogue | nommage | `PilotDialogComponent` si d'autres vues pilote arrivent |
 | Mélange tabulations / espaces | `pilot.service.ts`, `Pilot.ts` | Lancer Prettier |
-| Signals limités à `PilotComponent`, pas d'`OnPush` | composants | Migration progressive |
+| Signals absents de la liste `pilots` d'`App`, pas d'`OnPush` | composants | Migration progressive |
 | `README.md` = texte généré par Angular CLI | racine | Pointer vers ce document |

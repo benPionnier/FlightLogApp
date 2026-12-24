@@ -23,7 +23,7 @@ export type PilotDialogResult =
 @Component({
   selector: 'app-pilot',
   templateUrl: './pilot.component.html',
-  styleUrls: ['./pilot.component.css'],
+  styleUrls: ['../../shared/dialog-form.css'],
   standalone: true,
   imports: [FormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule, MatDatepickerModule]
 })
