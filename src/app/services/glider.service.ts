@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { catchError, map, Observable, switchMap, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Glider, GliderApiDto } from '../models/Glider';
+import { PilotService } from './pilot.service';
 
 /** The only part of the flight logs needed to know which gliders were flown. */
 type FlownGlidersApiDto = {
@@ -16,6 +17,7 @@ type FlownGlidersApiDto = {
 @Injectable({ providedIn: 'root' })
 export class GliderService {
   private readonly http = inject(HttpClient);
+  private readonly pilotService = inject(PilotService);
   private readonly glidersUrl = `${environment.apiBaseUrl}/gliders`;
 
   /** The whole catalogue. */
@@ -55,7 +57,11 @@ export class GliderService {
     return reference$.pipe(
       catchError((error: unknown) =>
         error instanceof HttpErrorResponse && error.status === 404
-          ? this.http.post(this.glidersUrl, glider).pipe(switchMap(() => reference$))
+          ? // The API also answers 404 for an unknown pilot: do not fill the catalogue for nothing.
+            this.pilotService.getPilotById(pilotId).pipe(
+              switchMap(() => this.http.post(this.glidersUrl, glider)),
+              switchMap(() => reference$),
+            )
           : throwError(() => error),
       ),
     );

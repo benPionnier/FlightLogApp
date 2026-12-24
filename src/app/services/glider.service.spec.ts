@@ -7,7 +7,8 @@ import { GliderService } from './glider.service';
 
 describe('GliderService', () => {
   const glidersUrl = `${environment.apiBaseUrl}/gliders`;
-  const hangarUrl = `${environment.apiBaseUrl}/pilots/42/gliders`;
+  const pilotUrl = `${environment.apiBaseUrl}/pilots/42`;
+  const hangarUrl = `${pilotUrl}/gliders`;
   const glider = new Glider({ registration: 'F-CHML', type: 'Ls8-18', wingspan: 18 });
   const notFound = { status: 404, statusText: 'Not Found' };
   const conflict = { status: 409, statusText: 'Conflict' };
@@ -74,12 +75,24 @@ describe('GliderService', () => {
     service.addToHangar('42', glider).subscribe((g) => (result = g));
 
     http.expectOne(hangarUrl).flush('Glider does not exist.', notFound);
+    http.expectOne({ method: 'GET', url: pilotUrl }).flush({ id: '42' });
     const creation = http.expectOne({ method: 'POST', url: glidersUrl });
     expect(creation.request.body).toEqual(glider);
     creation.flush(glider);
     http.expectOne({ method: 'POST', url: hangarUrl }).flush(glider);
 
     expect(result).toEqual(glider);
+  });
+
+  it('should not create a glider when the pilot no longer exists', () => {
+    const error = vi.fn();
+    service.addToHangar('42', glider).subscribe({ error });
+
+    http.expectOne(hangarUrl).flush('Pilot does not exist.', notFound);
+    http.expectOne({ method: 'GET', url: pilotUrl }).flush(null, notFound);
+
+    http.expectNone(glidersUrl);
+    expect(error).toHaveBeenCalledWith(expect.objectContaining({ status: 404 }));
   });
 
   it('should not create a glider that is already in the hangar', () => {

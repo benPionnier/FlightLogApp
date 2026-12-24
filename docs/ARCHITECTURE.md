@@ -169,7 +169,7 @@ flowchart LR
 
 | Champ | Type | Remarque |
 |---|---|---|
-| `registration` | `string` | Clé, non modifiable après création ; enregistrée en majuscules et sans espaces autour. Lettres, chiffres et tirets (contrôle du formulaire) |
+| `registration` | `string` | Clé, non modifiable après création ; enregistrée en majuscules et sans espaces autour. Lettres, chiffres et tirets (contrôle du formulaire, à l'ajout seulement) |
 | `type` | `string` | Obligatoire (formulaire) ; peut être `null` côté API |
 | `wingspan` | `number \| null` | Mètres entiers, de 1 à 99 (formulaire), 15 par défaut ; `null` seulement quand le champ est vide |
 | `isSingleSeat` | `boolean` | Monoplace ; `false` par défaut |
@@ -258,7 +258,7 @@ Les heures antérieures (C4) sont stockées dans les champs `previousPage…` de
 ### Hangar
 
 1. **Chargement** : `HangarComponent` appelle `getHangar(pilotId)`. Tant que la liste n'est pas chargée (ou si le chargement échoue), ni le tableau ni *Add glider* ne sont affichés.
-2. **Ajout** : le dialogue charge le catalogue. Si l'immatriculation saisie y figure déjà, ses caractéristiques sont reprises et verrouillées. `addToHangar` tente l'ajout au hangar ; sur `404`, il crée le planeur dans le catalogue puis recommence. Sur `409`, un message indique que le planeur est déjà dans le hangar (H2).
+2. **Ajout** : le dialogue charge le catalogue. Si l'immatriculation saisie y figure déjà, ses caractéristiques sont reprises et verrouillées ; la saisie précédente est rétablie si l'immatriculation redevient inconnue. `addToHangar` tente l'ajout au hangar ; sur `404`, il vérifie que le pilote existe (l'API répond aussi `404` pour un pilote inconnu), crée le planeur dans le catalogue puis recommence. Sur `409`, un message indique que le planeur est déjà dans le hangar (H2).
 3. **Modification** : `updateGlider` modifie le catalogue, donc le planeur de tous les pilotes ; le dialogue le signale. L'immatriculation est en lecture seule.
 4. **Retrait** : corbeille sur la ligne du tableau (le dialogue s'ouvre alors avec `removeOnly`, sans formulaire) ou bouton *Remove* du dialogue d'édition, avec confirmation → `removeFromHangar`. Les deux ne sont visibles que si le pilote n'a aucun vol sur ce planeur (H3) : `getFlownRegistrations` lit les immatriculations dans `/pilots/{id}/flightlogs`. Si cette lecture échoue, le retrait n'est pas proposé. Cette liste est relue au changement de pilote et à la réouverture de l'onglet Hangar. Le planeur reste dans le catalogue. Sur `409`, un message indique qu'il est utilisé dans un vol (vol ajouté entre-temps).
 

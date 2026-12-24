@@ -103,6 +103,32 @@ describe('GliderComponent', () => {
     expect(field('type').disabled).toBe(false);
   });
 
+  it('should give back what was typed when the registration is no longer known', async () => {
+    await setup(null);
+    await type('type', 'ASK 21');
+    await type('wingspan', '17');
+
+    await type('registration', 'F-CHML');
+    expect(field('type').value).toBe('Ls8-18');
+
+    await type('registration', 'F-CHMLX');
+    expect(field('type').value).toBe('ASK 21');
+    expect(field('wingspan').value).toBe('17');
+  });
+
+  it('should check the format of the registration only when adding', async () => {
+    await setup(new Glider({ ...ls8, registration: 'F CHML' }));
+    expect(button('Save')!.disabled).toBe(false);
+
+    TestBed.resetTestingModule();
+    await setup(null);
+    await type('type', 'LS8');
+    await type('registration', 'F CHML');
+    expect(button('Add')!.disabled).toBe(true);
+    await type('registration', 'F-CHMX');
+    expect(button('Add')!.disabled).toBe(false);
+  });
+
   it.each(['', '0', '17.5', '100'])('should refuse "%s" as a wingspan', async (wingspan) => {
     await setup(ls8);
     await type('wingspan', wingspan);

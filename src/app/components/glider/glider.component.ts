@@ -57,7 +57,11 @@ export class GliderComponent implements OnInit {
   protected readonly confirmingRemoval = signal(this.removeOnly);
   /** When adding: the typed registration is in the catalogue, which gives the other fields. */
   protected readonly isKnownGlider = signal(false);
+  /** Only when adding: an existing registration cannot be fixed, so it must not block Save. */
+  protected readonly registrationPattern = this.isEditMode ? '' : /^\s*[A-Za-z0-9-]+\s*$/;
   private catalogue: Glider[] = [];
+  /** What the user had typed before a known glider replaced it. */
+  private typed: Pick<Glider, 'type' | 'wingspan' | 'isSingleSeat'> = new Glider();
 
   public ngOnInit(): void {
     if (this.isEditMode) {
@@ -73,15 +77,21 @@ export class GliderComponent implements OnInit {
     });
   }
 
-  /** Fills in the characteristics of a glider that another pilot already uses. */
+  /**
+   * Fills in the characteristics of a glider that another pilot already uses,
+   * and gives back what the user had typed once the registration is unknown again.
+   */
   protected onRegistrationChange(): void {
     const registration = Glider.normalizeRegistration(this.glider.registration);
     const known = this.catalogue.find(
       (g) => Glider.normalizeRegistration(g.registration) === registration,
     );
 
+    if (known && !this.isKnownGlider()) {
+      this.typed = new Glider(this.glider);
+    }
     if (known || this.isKnownGlider()) {
-      const { type, wingspan, isSingleSeat } = known ?? new Glider();
+      const { type, wingspan, isSingleSeat } = known ?? this.typed;
       Object.assign(this.glider, { type, wingspan, isSingleSeat });
     }
     this.isKnownGlider.set(!!known);
