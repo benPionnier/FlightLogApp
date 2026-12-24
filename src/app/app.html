@@ -14,16 +14,18 @@
 </mat-form-field>
 
 <div class="pilot-actions">
-  <button mat-raised-button color="primary" [disabled]="!pilotControl.value" (click)="openPilotDialog(pilotControl.value)">Edit pilot</button>
+  <button mat-raised-button color="primary" [disabled]="!pilotControl.value" (click)="openPilotDialog(pilotControl.value)">
+    Edit pilot
+  </button>
   <button matButton="tonal" color="primary" (click)="openPilotDialog(null)">Add pilot</button>
 </div>
 </div>
 
-@if (selectedPilot()) {
+@if (selectedPilot(); as pilot) {
   <mat-tab-group>
     <mat-tab label="Hangar">
       <ng-template matTabContent>
-        <p>The hangar is not available yet.</p>
+        <app-hangar [pilot]="pilot" />
       </ng-template>
     </mat-tab>
     <mat-tab label="Flights">
